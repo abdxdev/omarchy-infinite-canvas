@@ -170,8 +170,9 @@ end
 -- SUPER + two-finger scroll pans the canvas anywhere (even over windows); switches workspaces elsewhere.
 -- Applied on start/reload so it wins over late monitor/workspace config loaders.
 local function bind_super_canvas_scroll()
-  o.rebind("SUPER + mouse_down",  "Scroll workspace / Canvas pan up",   super_scroll_or_workspace(0, -canvas_scroll_step, "e+1"))
-  o.rebind("SUPER + mouse_up",    "Scroll workspace / Canvas pan down", super_scroll_or_workspace(0,  canvas_scroll_step, "e-1"))
+  o.rebind("SUPER + mouse_down",  "Scroll workspace / Canvas pan up",   super_scroll_or_workspace(0, -canvas_scroll_step, "m+1"))
+  o.rebind("SUPER + mouse_up",    "Scroll workspace / Canvas pan down", super_scroll_or_workspace(0,  canvas_scroll_step, "m-1"))
+  -- Optional (if using hyprmoncfg global workspace scrolling, use "e+1" / "e-1" above instead).
   o.rebind("SUPER + mouse_right", "Canvas pan left",                    super_scroll_or_workspace(-canvas_scroll_step, 0, nil))
   o.rebind("SUPER + mouse_left",  "Canvas pan right",                   super_scroll_or_workspace( canvas_scroll_step, 0, nil))
 end
@@ -186,8 +187,9 @@ o.bind("SUPER + CTRL + code:19",    "Canvas: reset zoom", function()
   local ws = hl.get_active_workspace()
   if ws and is_canvas_workspace(ws.id) then
     _G.canvas_zoom_reset(ws.id)
-  else
-    hl.config({ cursor = { zoom_factor = 1 } })
+  -- else
+  --   -- Optional: also reset Hyprland's cursor zoom on non-canvas workspaces.
+  --   hl.config({ cursor = { zoom_factor = 1 } })
   end
 end)
 
@@ -280,38 +282,42 @@ _G.canvas_arrange = canvas_arrange
 o.bind("SUPER + ALT + A",        "Canvas: arrange grid",         function() canvas_arrange(false) end)
 o.bind("SUPER + CTRL + ALT + A", "Canvas: arrange & fit screen", function() canvas_arrange(true) end)
 
--- Read Omarchy's current mode for a workspace (dwindle / floating / scrolling).
-local omarchy_layouts_dir = (os.getenv("XDG_STATE_HOME") or (home .. "/.local/state")) .. "/omarchy/workspace-layouts"
-local function omarchy_workspace_mode(ws)
-  if ws and ws.id and ws.id >= 1 then
-    local f = io.open(omarchy_layouts_dir .. "/" .. tostring(ws.id) .. ".lua", "r")
-    if f then
-      local s = f:read("*a"); f:close()
-      local m = s:match('mode%s*=%s*"([a-z]+)"')
-      if m then return m end
-    end
-    local df = io.open(omarchy_layouts_dir .. "/default.lua", "r")
-    if df then
-      local s = df:read("*a"); df:close()
-      local m = s:match('default%s*=%s*"([a-z]+)"')
-      if m then return m end
-    end
-  end
-  return (ws and ws.tiled_layout) or "dwindle"
-end
+-- Optional helper to customize SUPER + F per non-canvas Omarchy layout mode
+-- (dwindle / floating / scrolling). Uncomment along with the branch in
+-- canvas_zoom_fit_active() below if you want colresize/maximize instead of
+-- Omarchy's stock fullscreen on non-canvas workspaces.
+--
+-- local omarchy_layouts_dir = (os.getenv("XDG_STATE_HOME") or (home .. "/.local/state")) .. "/omarchy/workspace-layouts"
+-- local function omarchy_workspace_mode(ws)
+--   if ws and ws.id and ws.id >= 1 then
+--     local f = io.open(omarchy_layouts_dir .. "/" .. tostring(ws.id) .. ".lua", "r")
+--     if f then
+--       local s = f:read("*a"); f:close()
+--       local m = s:match('mode%s*=%s*"([a-z]+)"')
+--       if m then return m end
+--     end
+--     local df = io.open(omarchy_layouts_dir .. "/default.lua", "r")
+--     if df then
+--       local s = df:read("*a"); df:close()
+--       local m = s:match('default%s*=%s*"([a-z]+)"')
+--       if m then return m end
+--     end
+--   end
+--   return (ws and ws.tiled_layout) or "dwindle"
+-- end
 
--- SUPER + F:
---   canvas    -> zoom-to-fit active window toggle
---   scrolling -> toggle column width (colresize +conf)
---   all other -> maximize / restore active window
+-- SUPER + F: zoom-to-fit active window toggle on canvas; Omarchy default fullscreen elsewhere.
 local function canvas_zoom_fit_active()
   local ws = hl.get_active_workspace()
   if not ws or not is_canvas_workspace(ws.id) then
-    if omarchy_workspace_mode(ws) == "scrolling" then
-      hl.dispatch(hl.dsp.layout("colresize +conf"))
-    else
-      hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized" }))
-    end
+    -- Omarchy default SUPER + F behavior:
+    hl.dispatch(hl.dsp.window.fullscreen({ mode = "fullscreen" }))
+    -- Optional custom other-mode overrides (uncomment omarchy_workspace_mode above):
+    -- if omarchy_workspace_mode(ws) == "scrolling" then
+    --   hl.dispatch(hl.dsp.layout("colresize +conf"))
+    -- else
+    --   hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized" }))
+    -- end
     return
   end
 
@@ -376,7 +382,7 @@ local function canvas_zoom_fit_active()
 end
 
 _G.canvas_zoom_fit_active = canvas_zoom_fit_active
-o.rebind("SUPER + F", "Maximize / Scrolling width / Canvas zoom-fit", canvas_zoom_fit_active)
+o.rebind("SUPER + F", "Full screen / Canvas: zoom to fit window", canvas_zoom_fit_active)
 
 -- Fallback mouse drag pan & center-under-cursor.
 hl.bind("SUPER + CTRL + ALT + mouse:272", canvas("pan-start"), { mouse = true })

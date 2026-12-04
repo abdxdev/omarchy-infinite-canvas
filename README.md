@@ -9,10 +9,7 @@ Turns **Infinite Canvas** into a first-class 4th workspace layout alongside **Dw
 - **Uniform initial card sizing (`1280×720`, 16:9)**: Entering canvas for the first time resizes windows to uniform `1280×720` cards spaced `40px` apart (with newly spawned windows also matching `1280×720`). Manual rearrangements are preserved across toggles.
 - **Cursor-anchored spatial zoom (`0.35×` – `2.50×`)**: Zoom out to see your whole workspace at once, zoom in around your cursor, pan while zoomed without drift, or reset to `1.0×`. Zoom resets automatically before leaving canvas so your `1.0×` layout is saved cleanly.
 - **2D grid arrange & overview**: Snap scattered windows into a clean 2D grid (`SUPER + ALT + A`) or arrange and auto-fit all windows onto your screen at once (`SUPER + CTRL + ALT + A`).
-- **Context-aware `SUPER + F`**:
-  - **Canvas**: Zoom-to-fit active window toggle (`1.0×` ↔ fit).
-  - **Scrolling**: Toggle column width (`colresize +conf`).
-  - **Dwindle / Floating**: Maximize / restore active window.
+- **Zoom-to-fit active window (`SUPER + F`)**: Scales and centers the canvas so the active window fills your usable screen (`1.0×` ↔ fit), while keeping Omarchy's stock fullscreen behavior on all other workspace modes (optional commented-out overrides for scrolling/dwindle/floating are included in `canvas-bindings.lua`).
 - **`SUPER + Arrows` & 3-finger swipes**: Focus and pan smoothly to the nearest window in any direction on canvas workspaces, while preserving normal directional focus elsewhere.
 
 ---
@@ -24,10 +21,10 @@ Turns **Infinite Canvas** into a first-class 4th workspace layout alongside **Dw
 | `SUPER + L` / `SUPER + ALT + L` | Cycle `dwindle → floating → scrolling → canvas` (and back) | Same |
 | **2-finger scroll** (empty desktop) | Smooth 2D canvas pan (website-style) | Normal (no-op on wallpaper) |
 | **2-finger pinch** (empty desktop) | Smooth cursor-anchored zoom in / out | Normal |
-| `SUPER` + **2-finger scroll** (anywhere) | Pan canvas even while hovering over a window | Switch workspace (`e+1` / `e-1`) |
+| `SUPER` + **2-finger scroll** (anywhere) | Pan canvas even while hovering over a window | Switch workspace (`m+1` / `m-1`) |
 | `SUPER + CTRL` + **2-finger scroll** | Zoom canvas in / out anywhere | — |
-| `SUPER + CTRL + 0` | Reset canvas zoom to `1.0×` | Reset `cursor:zoom_factor` |
-| `SUPER + F` | Toggle zoom-to-fit active window | `colresize +conf` (scrolling) / Maximize (dwindle & floating) |
+| `SUPER + CTRL + 0` | Reset canvas zoom to `1.0×` | — |
+| `SUPER + F` | Toggle zoom-to-fit active window | Full screen (Omarchy default) |
 | `SUPER + ALT + A` | Arrange windows into a `1280×720` 2D grid (active centered) | — |
 | `SUPER + CTRL + ALT + A` | Arrange & zoom-to-fit every window on screen | — |
 | `SUPER + Arrow` / **3-finger swipe** | Navigate & pan canvas to nearest window (L/R/U/D) | Focus window (L/R/U/D) |
