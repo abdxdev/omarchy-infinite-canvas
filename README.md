@@ -2,6 +2,10 @@
 
 Turns **Infinite Canvas** into a first-class 4th workspace layout alongside **Dwindle**, **Floating**, and **Scrolling** in [Omarchy](https://omarchy.org/) (Hyprland Lua config) — complete with bare two-finger trackpad panning, pinch-to-zoom, 2D grid arranging, and zoom-to-fit active window.
 
+<p align="center">
+  <img src="assets/modes.svg" alt="Comparison of Dwindle, Floating, Scrolling, and Infinite Canvas modes" width="100%">
+</p>
+
 ## Features
 
 - **4-mode workspace cycling (`SUPER + L` / `SUPER + ALT + L`)**: `dwindle → floating → scrolling → canvas → dwindle` (and reverse), keeping Omarchy's native notifications, state files, bar/dock refresh, and floating titlebars intact.

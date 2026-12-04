@@ -233,6 +233,11 @@ local function canvas_arrange(fit_all)
   local ww = mw - (res.left or 0) - (res.right or 0)
   local wh = mh - (res.top or 0) - (res.bottom or 0)
 
+  local titlebar_h = 0
+  if hl.get_config("plugin.hyprbars.enabled") then
+    titlebar_h = tonumber(hl.get_config("plugin.hyprbars.bar_height")) or 30
+  end
+
   local bw, bh, gap = 1280, 620, 40
   local cols = (n <= 3) and n or math.ceil(math.sqrt(n))
   local rows = math.ceil(n / cols)
@@ -240,21 +245,22 @@ local function canvas_arrange(fit_all)
   if fit_all then
     local total_w = cols * bw + (cols - 1) * gap
     local total_h = rows * bh + (rows - 1) * gap
-    local z = math.max(0.35, math.min(1.0, (ww - 40) / total_w, (wh - 40) / total_h))
+    local avail_h = math.max(180, wh - 40 - rows * titlebar_h)
+    local z = math.max(0.35, math.min(1.0, (ww - 40) / total_w, avail_h / total_h))
     local sw = math.max(240, math.floor(bw * z + 0.5))
     local sh = math.max(180, math.floor(bh * z + 0.5))
     local sgap = math.max(12, math.floor(gap * z + 0.5))
     local grid_w = cols * sw + (cols - 1) * sgap
-    local grid_h = rows * sh + (rows - 1) * sgap
+    local grid_h = rows * (sh + titlebar_h) + (rows - 1) * sgap
     local x0 = wx + math.floor((ww - grid_w) / 2)
-    local y0 = wy + math.floor((wh - grid_h) / 2)
+    local y0 = wy + titlebar_h + math.floor((wh - grid_h) / 2)
 
     local exact = {}
     for i, w in ipairs(wins) do
       local col = (i - 1) % cols
       local row = math.floor((i - 1) / cols)
       local nx = x0 + col * (sw + sgap)
-      local ny = y0 + row * (sh + sgap)
+      local ny = y0 + row * (sh + titlebar_h + sgap)
       hl.dispatch(hl.dsp.window.resize({ x = sw, y = sh, relative = false, window = w }))
       hl.dispatch(hl.dsp.window.move({ x = nx, y = ny, relative = false, window = w }))
       exact[tostring(w.address)] = { x = nx, y = ny, bw = bw, bh = bh, last_x = nx, last_y = ny, last_w = sw, last_h = sh }
@@ -272,13 +278,13 @@ local function canvas_arrange(fit_all)
       end
     end
     local x0 = wx + math.floor((ww - bw) / 2) - fc * (bw + gap)
-    local y0 = wy + math.floor((wh - bh) / 2) - fr * (bh + gap)
+    local y0 = wy + titlebar_h + math.floor((wh - (bh + titlebar_h)) / 2) - fr * (bh + titlebar_h + gap)
 
     for i, w in ipairs(wins) do
       local col = (i - 1) % cols
       local row = math.floor((i - 1) / cols)
       local nx = x0 + col * (bw + gap)
-      local ny = y0 + row * (bh + gap)
+      local ny = y0 + row * (bh + titlebar_h + gap)
       hl.dispatch(hl.dsp.window.resize({ x = bw, y = bh, relative = false, window = w }))
       hl.dispatch(hl.dsp.window.move({ x = nx, y = ny, relative = false, window = w }))
     end
@@ -345,6 +351,11 @@ local function canvas_zoom_fit_active()
   local ww = mw - (res.left or 0) - (res.right or 0)
   local wh = mh - (res.top or 0) - (res.bottom or 0)
 
+  local titlebar_h = 0
+  if hl.get_config("plugin.hyprbars.enabled") then
+    titlebar_h = tonumber(hl.get_config("plugin.hyprbars.bar_height")) or 30
+  end
+
   local addr = tostring(win.address)
   local zstate = _G._canvas_zoom[ws.id]
   local wcx = win.at.x + win.size.x / 2
@@ -361,7 +372,7 @@ local function canvas_zoom_fit_active()
     local nw = math.max(240, math.floor(bw + 0.5))
     local nh = math.max(180, math.floor(bh + 0.5))
     local tx = wx + math.floor((ww - nw) / 2)
-    local ty = wy + math.floor((wh - nh) / 2)
+    local ty = wy + titlebar_h + math.floor((wh - titlebar_h - nh) / 2)
     local nx = math.floor(wcx - nw / 2 + 0.5)
     local ny = math.floor(wcy - nh / 2 + 0.5)
     pan_canvas(ws.id, tx - nx, ty - ny)
@@ -374,7 +385,7 @@ local function canvas_zoom_fit_active()
   local bh = (e and e.bh) or (win.size.y / cur_z)
   if bw <= 0 or bh <= 0 then return end
 
-  local target_z = math.max(0.35, math.min(2.50, (ww - 16) / bw, (wh - 16) / bh))
+  local target_z = math.max(0.35, math.min(2.50, (ww - 16) / bw, (wh - titlebar_h - 16) / bh))
   canvas_zoom_apply(ws.id, target_z, wcx, wcy)
 
   zstate = _G._canvas_zoom[ws.id]
@@ -384,7 +395,7 @@ local function canvas_zoom_fit_active()
   local cur_x = (cur_e and cur_e.last_x) or math.floor(wcx - nw / 2 + 0.5)
   local cur_y = (cur_e and cur_e.last_y) or math.floor(wcy - nh / 2 + 0.5)
   local tx = wx + math.floor((ww - nw) / 2)
-  local ty = wy + math.floor((wh - nh) / 2)
+  local ty = wy + titlebar_h + math.floor((wh - titlebar_h - nh) / 2)
   pan_canvas(ws.id, tx - cur_x, ty - cur_y)
 
   if zstate then
