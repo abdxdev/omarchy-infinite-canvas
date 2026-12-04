@@ -6,4 +6,4 @@ navigation:
 canvas:
   spawn:
     center: true
-    default: "1280x620"
+    default: "1280x670"

@@ -201,7 +201,7 @@ o.bind("SUPER + CTRL + code:19",    "Canvas: reset zoom", function()
   end
 end)
 
--- Arrange canvas windows into a clean 2D grid (1280x620 cards, 40px gap).
+-- Arrange canvas windows into a clean 2D grid (1280x670 cards, 40px gap).
 local function canvas_arrange(fit_all)
   local ws = hl.get_active_workspace()
   if not ws or not is_canvas_workspace(ws.id) then return end
@@ -238,7 +238,7 @@ local function canvas_arrange(fit_all)
     titlebar_h = tonumber(hl.get_config("plugin.hyprbars.bar_height")) or 30
   end
 
-  local bw, bh, gap = 1280, 620, 40
+  local bw, bh, gap = 1280, 670, 40
   local cols = (n <= 3) and n or math.ceil(math.sqrt(n))
   local rows = math.ceil(n / cols)
 
