@@ -1,124 +1,223 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 240" width="920" height="240" role="img" aria-label="Comparison of four Omarchy workspace modes: Dwindle, Floating, Scrolling, and Infinite Canvas">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img" aria-label="Omarchy Infinite Canvas — Comparison of Dwindle, Floating, Scrolling, and Infinite Canvas workspace modes">
   <defs>
+    <radialGradient id="canvas-glow" cx="84%" cy="52%" r="34%">
+      <stop offset="0%" stop-color="#58a6ff" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#58a6ff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="bg-dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#222b38" opacity="0.55"/>
+    </pattern>
     <clipPath id="clip-scroll">
-      <rect x="472" y="34" width="196" height="120" rx="8"/>
+      <rect x="668" y="240" width="236" height="164" rx="8"/>
     </clipPath>
     <clipPath id="clip-canvas">
-      <rect x="696" y="28" width="188" height="132" rx="8"/>
+      <rect x="960" y="236" width="236" height="172" rx="8"/>
     </clipPath>
   </defs>
 
   <style>
-    .bg { fill: #090d13; stroke: #30363d; stroke-width: 1.25; }
-    .panel { fill: #131a24; stroke: #343d4a; stroke-width: 1.15; }
-    .panel-accent { fill: #0f1d30; stroke: #58a6ff; stroke-width: 1.5; }
-    .screen { fill: #070a0f; stroke: #4b5563; stroke-width: 1.35; }
-    .viewport { fill: none; stroke: #79c0ff; stroke-width: 1.5; stroke-dasharray: 4 3; }
-    .win { fill: #232e3f; stroke: #627286; stroke-width: 1.2; }
-    .win-ghost { fill: #1b2433; stroke: #526278; stroke-width: 1.1; stroke-dasharray: 3 2; opacity: 0.78; }
-    .win-active { fill: #1e3c61; stroke: #79c0ff; stroke-width: 1.75; }
-    .bar { fill: #324056; }
-    .bar-active { fill: #2b5587; }
-    .dot { fill: #8495ad; }
+    .bg { fill: #090d13; stroke: #30363d; stroke-width: 1.5; }
+    .pill { fill: #101b2c; stroke: #2f5584; stroke-width: 1.2; }
+    .pill-text { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; font-weight: 600; fill: #79c0ff; text-anchor: middle; letter-spacing: 1.4px; }
+    .hero-title { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 32px; font-weight: 700; fill: #f0f6fc; text-anchor: middle; }
+    .hero-sub { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 15px; fill: #9fb0c4; text-anchor: middle; }
+
+    .panel { fill: #121923; stroke: #343f4f; stroke-width: 1.25; }
+    .panel-accent { fill: #0f1e32; stroke: #58a6ff; stroke-width: 1.75; }
+    .screen { fill: #070a0f; stroke: #4b5768; stroke-width: 1.4; }
+    .viewport { fill: none; stroke: #79c0ff; stroke-width: 1.6; stroke-dasharray: 5 3.5; }
+    .viewport-muted { fill: none; stroke: #76879c; stroke-width: 1.4; stroke-dasharray: 5 3.5; }
+
+    .win { fill: #232f41; stroke: #62748b; stroke-width: 1.25; }
+    .win-ghost { fill: #1a2434; stroke: #52637a; stroke-width: 1.15; stroke-dasharray: 3.5 2.5; opacity: 0.78; }
+    .win-active { fill: #1e3d63; stroke: #79c0ff; stroke-width: 1.85; }
+    .bar { fill: #33435a; }
+    .bar-active { fill: #2b578a; }
+    .dot { fill: #8496ae; }
     .dot-active { fill: #79c0ff; }
-    .arrow { stroke: #9ca7b5; stroke-width: 1.75; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-    .hint { stroke: #79c0ff; stroke-width: 1.5; fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: 0.95; }
-    .title { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 600; fill: #f0f6fc; text-anchor: middle; }
-    .title-accent { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 600; fill: #79c0ff; text-anchor: middle; }
-    .sub { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.5px; fill: #a5b2c2; text-anchor: middle; }
+
+    .step { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; font-weight: 600; fill: #7c8b9e; }
+    .step-accent { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; font-weight: 700; fill: #79c0ff; }
+    .badge-new { fill: #193556; stroke: #58a6ff; stroke-width: 1; }
+    .badge-new-text { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10px; font-weight: 700; fill: #79c0ff; text-anchor: middle; letter-spacing: 0.8px; }
+
+    .title { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 18px; font-weight: 650; fill: #f0f6fc; text-anchor: middle; }
+    .title-accent { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #79c0ff; text-anchor: middle; }
+    .sub { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; fill: #a5b4c6; text-anchor: middle; }
+    .meta { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11.5px; fill: #7d8d9f; text-anchor: middle; }
+    .meta-accent { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11.5px; fill: #8cc8ff; text-anchor: middle; }
+
+    .arrow { stroke: #9ca8b8; stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .hint { stroke: #79c0ff; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+
+    .dock { fill: #101720; stroke: #2c3746; stroke-width: 1.2; }
+    .kbd-box { fill: #1a2433; stroke: #3e4e64; stroke-width: 1; }
+    .kbd { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; font-weight: 650; fill: #e6edf3; text-anchor: middle; }
+    .kbd-desc { font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11.5px; fill: #95a5b8; text-anchor: middle; }
+    .divider { stroke: #263140; stroke-width: 1; }
+    .footer-l { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; fill: #718093; }
+    .footer-r { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11.5px; fill: #79c0ff; text-anchor: end; opacity: 0.9; }
   </style>
 
-  <!-- Outer container -->
-  <rect class="bg" x="0.5" y="0.5" width="919" height="239" rx="16"/>
+  <!-- Outer 16:9 canvas -->
+  <rect class="bg" x="1" y="1" width="1278" height="718" rx="20"/>
+  <rect x="2" y="2" width="1276" height="716" rx="19" fill="url(#bg-dots)"/>
+  <rect x="2" y="2" width="1276" height="716" rx="19" fill="url(#canvas-glow)"/>
 
-  <!-- Panel 1: Dwindle -->
+  <!-- Top Header -->
+  <rect class="pill" x="456" y="42" width="368" height="28" rx="14"/>
+  <text class="pill-text" x="640" y="60">OMARCHY  •  HYPRLAND LAYOUTS</text>
+  <text class="hero-title" x="640" y="114">Four Workspace Modes — Now With Infinite Canvas</text>
+  <text class="hero-sub" x="640" y="146">Cycle Dwindle, Floating, Scrolling, and a 2D pan-and-zoom canvas seamlessly with SUPER + L</text>
+
+  <!-- ==================== CARD 1: DWINDLE ==================== -->
   <g>
-    <rect class="panel" x="28" y="20" width="200" height="200" rx="12"/>
-    <rect class="screen" x="46" y="38" width="164" height="108" rx="7"/>
-    <!-- Recursive BSP splits -->
-    <rect class="win-active" x="53" y="45" width="72" height="94" rx="4"/>
-    <rect class="win" x="131" y="45" width="72" height="44" rx="4"/>
-    <rect class="win" x="131" y="95" width="33" height="44" rx="4"/>
-    <rect class="win" x="170" y="95" width="33" height="44" rx="4"/>
-    <text class="title" x="128" y="178">Dwindle</text>
-    <text class="sub" x="128" y="198">binary split tiling</text>
+    <rect class="panel" x="72" y="184" width="260" height="352" rx="14"/>
+    <text class="step" x="94" y="214">01</text>
+
+    <rect class="screen" x="94" y="244" width="216" height="148" rx="8"/>
+    <!-- Recursive binary splits -->
+    <rect class="win-active" x="103" y="253" width="96" height="130" rx="5"/>
+    <rect class="win" x="206" y="253" width="95" height="61" rx="5"/>
+    <rect class="win" x="206" y="321" width="44" height="62" rx="5"/>
+    <rect class="win" x="257" y="321" width="44" height="62" rx="5"/>
+
+    <text class="title" x="202" y="446">Dwindle</text>
+    <text class="sub" x="202" y="473">binary split tiling</text>
+    <text class="meta" x="202" y="502">Auto-divides screen space</text>
   </g>
 
-  <!-- Cycle arrow 1 -> 2 -->
-  <path class="arrow" d="M 235 92 L 243 92 M 240 88 L 244 92 L 240 96"/>
+  <!-- Arrow 1 -> 2 -->
+  <path class="arrow" d="M 341 318 L 355 318 M 350 313 L 356 318 L 350 323"/>
 
-  <!-- Panel 2: Floating -->
+  <!-- ==================== CARD 2: FLOATING ==================== -->
   <g>
-    <rect class="panel" x="250" y="20" width="200" height="200" rx="12"/>
-    <rect class="screen" x="268" y="38" width="164" height="108" rx="7"/>
-    <!-- Back-left window -->
-    <rect class="win" x="277" y="47" width="84" height="58" rx="4"/>
-    <path class="bar" d="M 278 51 a 3 3 0 0 1 3 -3 h 76 a 3 3 0 0 1 3 3 v 6 h -82 z"/>
-    <circle class="dot" cx="284" cy="52" r="1.5"/>
-    <!-- Back-right window -->
-    <rect class="win" x="341" y="79" width="82" height="58" rx="4"/>
-    <path class="bar" d="M 342 83 a 3 3 0 0 1 3 -3 h 74 a 3 3 0 0 1 3 3 v 6 h -80 z"/>
-    <circle class="dot" cx="348" cy="84" r="1.5"/>
-    <!-- Front active window -->
-    <rect class="win-active" x="303" y="61" width="92" height="62" rx="4"/>
-    <path class="bar-active" d="M 304 65 a 3 3 0 0 1 3 -3 h 84 a 3 3 0 0 1 3 3 v 6 h -90 z"/>
-    <circle class="dot-active" cx="310" cy="66" r="1.5"/>
-    <text class="title" x="350" y="178">Floating</text>
-    <text class="sub" x="350" y="198">free overlap + titlebars</text>
+    <rect class="panel" x="364" y="184" width="260" height="352" rx="14"/>
+    <text class="step" x="386" y="214">02</text>
+
+    <rect class="screen" x="386" y="244" width="216" height="148" rx="8"/>
+    <!-- Back-left floating window -->
+    <rect class="win" x="398" y="256" width="112" height="78" rx="5"/>
+    <path class="bar" d="M 399 261 a 4 4 0 0 1 4 -4 h 102 a 4 4 0 0 1 4 4 v 8 h -110 z"/>
+    <circle class="dot" cx="408" cy="263" r="2"/>
+    <circle class="dot" cx="416" cy="263" r="2"/>
+    <!-- Back-right floating window -->
+    <rect class="win" x="480" y="302" width="110" height="78" rx="5"/>
+    <path class="bar" d="M 481 307 a 4 4 0 0 1 4 -4 h 100 a 4 4 0 0 1 4 4 v 8 h -108 z"/>
+    <circle class="dot" cx="490" cy="309" r="2"/>
+    <circle class="dot" cx="498" cy="309" r="2"/>
+    <!-- Front active floating window -->
+    <rect class="win-active" x="432" y="276" width="122" height="84" rx="5"/>
+    <path class="bar-active" d="M 433 281 a 4 4 0 0 1 4 -4 h 112 a 4 4 0 0 1 4 4 v 8 h -120 z"/>
+    <circle class="dot-active" cx="442" cy="283" r="2"/>
+    <circle class="dot-active" cx="450" cy="283" r="2"/>
+
+    <text class="title" x="494" y="446">Floating</text>
+    <text class="sub" x="494" y="473">free overlap + titlebars</text>
+    <text class="meta" x="494" y="502">Classic desktop stacking</text>
   </g>
 
-  <!-- Cycle arrow 2 -> 3 -->
-  <path class="arrow" d="M 457 92 L 465 92 M 462 88 L 466 92 L 462 96"/>
+  <!-- Arrow 2 -> 3 -->
+  <path class="arrow" d="M 633 318 L 647 318 M 642 313 L 648 318 L 642 323"/>
 
-  <!-- Panel 3: Scrolling -->
+  <!-- ==================== CARD 3: SCROLLING ==================== -->
   <g>
-    <rect class="panel" x="472" y="20" width="200" height="200" rx="12"/>
+    <rect class="panel" x="656" y="184" width="260" height="352" rx="14"/>
+    <text class="step" x="678" y="214">03</text>
+
     <g clip-path="url(#clip-scroll)">
-      <!-- Monitor viewport -->
-      <rect class="screen" x="498" y="38" width="148" height="108" rx="7"/>
-      <!-- Off-screen left column -->
-      <rect class="win-ghost" x="456" y="46" width="52" height="92" rx="4"/>
+      <rect class="screen" x="688" y="244" width="196" height="148" rx="8"/>
+      <!-- Ghost left column -->
+      <rect class="win-ghost" x="642" y="254" width="64" height="128" rx="5"/>
       <!-- Active column -->
-      <rect class="win-active" x="514" y="46" width="76" height="92" rx="4"/>
-      <!-- Right column -->
-      <rect class="win" x="596" y="46" width="56" height="92" rx="4"/>
-      <!-- Off-screen right column -->
-      <rect class="win-ghost" x="658" y="46" width="52" height="92" rx="4"/>
+      <rect class="win-active" x="714" y="254" width="98" height="128" rx="5"/>
+      <!-- Next column -->
+      <rect class="win" x="820" y="254" width="76" height="128" rx="5"/>
+      <!-- Ghost right column -->
+      <rect class="win-ghost" x="904" y="254" width="64" height="128" rx="5"/>
     </g>
-    <!-- Viewport dashed frame overlay -->
-    <rect x="498" y="38" width="148" height="108" rx="7" fill="none" stroke="#76879c" stroke-width="1.4" stroke-dasharray="4 3"/>
-    <!-- 1D scroll indicator -->
-    <path class="hint" d="M 554 155 L 590 155 M 558 152 L 554 155 L 558 158 M 586 152 L 590 155 L 586 158" opacity="0.65"/>
-    <text class="title" x="572" y="178">Scrolling</text>
-    <text class="sub" x="572" y="198">1D horizontal strip</text>
+    <rect class="viewport-muted" x="688" y="244" width="196" height="148" rx="8"/>
+    <!-- 1D scroll cue -->
+    <path class="hint" d="M 762 406 L 810 406 M 767 402 L 762 406 L 767 410 M 805 402 L 810 406 L 805 410" opacity="0.75"/>
+
+    <text class="title" x="786" y="446">Scrolling</text>
+    <text class="sub" x="786" y="473">1D horizontal strip</text>
+    <text class="meta" x="786" y="502">Full-height sliding columns</text>
   </g>
 
-  <!-- Cycle arrow 3 -> 4 -->
-  <path class="arrow" d="M 679 92 L 687 92 M 684 88 L 688 92 L 684 96"/>
+  <!-- Arrow 3 -> 4 -->
+  <path class="arrow" d="M 925 318 L 939 318 M 934 313 L 940 318 L 934 323"/>
 
-  <!-- Panel 4: Infinite Canvas (featured) -->
+  <!-- ==================== CARD 4: INFINITE CANVAS ==================== -->
   <g>
-    <rect class="panel-accent" x="694" y="20" width="198" height="200" rx="12"/>
+    <rect class="panel-accent" x="948" y="184" width="260" height="352" rx="14"/>
+    <text class="step-accent" x="970" y="214">04</text>
+    <rect class="badge-new" x="1142" y="200" width="46" height="18" rx="9"/>
+    <text class="badge-new-text" x="1165" y="212.5">NEW</text>
+
     <g clip-path="url(#clip-canvas)">
-      <!-- 3x3 uniform 2D grid extending off all 4 sides of viewport -->
+      <!-- Uniform 3x3 2D grid extending beyond all 4 sides of viewport -->
       <!-- Row 1 -->
-      <rect class="win-ghost" x="707" y="32" width="52" height="32" rx="4"/>
-      <rect class="win-ghost" x="767" y="32" width="52" height="32" rx="4"/>
-      <rect class="win-ghost" x="827" y="32" width="52" height="32" rx="4"/>
+      <rect class="win-ghost" x="966" y="244" width="68" height="42" rx="5"/>
+      <rect class="win-ghost" x="1044" y="244" width="68" height="42" rx="5"/>
+      <rect class="win-ghost" x="1122" y="244" width="68" height="42" rx="5"/>
       <!-- Row 2 -->
-      <rect class="win-ghost" x="707" y="72" width="52" height="32" rx="4"/>
-      <rect class="win-active" x="767" y="72" width="52" height="32" rx="4"/>
-      <rect class="win-ghost" x="827" y="72" width="52" height="32" rx="4"/>
+      <rect class="win-ghost" x="966" y="296" width="68" height="42" rx="5"/>
+      <rect class="win-active" x="1044" y="296" width="68" height="42" rx="5"/>
+      <rect class="win-ghost" x="1122" y="296" width="68" height="42" rx="5"/>
       <!-- Row 3 -->
-      <rect class="win-ghost" x="707" y="112" width="52" height="32" rx="4"/>
-      <rect class="win-ghost" x="767" y="112" width="52" height="32" rx="4"/>
-      <rect class="win-ghost" x="827" y="112" width="52" height="32" rx="4"/>
+      <rect class="win-ghost" x="966" y="348" width="68" height="42" rx="5"/>
+      <rect class="win-ghost" x="1044" y="348" width="68" height="42" rx="5"/>
+      <rect class="win-ghost" x="1122" y="348" width="68" height="42" rx="5"/>
     </g>
-    <!-- Viewport camera frame -->
-    <rect class="viewport" x="741" y="54" width="104" height="68" rx="6"/>
-    <!-- Subtle 2D pan/zoom corner cue -->
-    <circle cx="793" cy="88" r="2.2" fill="#79c0ff"/>
-    <text class="title-accent" x="793" y="178">Infinite Canvas</text>
-    <text class="sub" x="793" y="198">2D pan, zoom &amp; grid</text>
+    <!-- Camera viewport frame -->
+    <rect class="viewport" x="1012" y="274" width="132" height="86" rx="7"/>
+    <!-- 2D pan cue (4-way arrows) -->
+    <circle cx="1078" cy="317" r="2.6" fill="#79c0ff"/>
+    <path class="hint" d="M 1062 409 L 1094 409 M 1066 405.5 L 1062 409 L 1066 412.5 M 1090 405.5 L 1094 409 L 1090 412.5 M 1078 396 L 1078 422 M 1074.5 400 L 1078 396 L 1081.5 400 M 1074.5 418 L 1078 422 L 1081.5 418"/>
+
+    <text class="title-accent" x="1078" y="446">Infinite Canvas</text>
+    <text class="sub" x="1078" y="473">2D pan, zoom &amp; grid</text>
+    <text class="meta-accent" x="1078" y="502">Trackpad scroll · pinch · fit</text>
   </g>
+
+  <!-- ==================== BOTTOM KEYBIND STRIP ==================== -->
+  <rect class="dock" x="72" y="564" width="1136" height="80" rx="14"/>
+
+  <!-- Item 1 -->
+  <rect class="kbd-box" x="122" y="578" width="126" height="24" rx="6"/>
+  <text class="kbd" x="185" y="594">SUPER + L</text>
+  <text class="kbd-desc" x="185" y="626">Cycle all 4 modes</text>
+
+  <line class="divider" x1="299" y1="580" x2="299" y2="628"/>
+
+  <!-- Item 2 -->
+  <rect class="kbd-box" x="342" y="578" width="140" height="24" rx="6"/>
+  <text class="kbd" x="412" y="594">2-Finger Scroll</text>
+  <text class="kbd-desc" x="412" y="626">Smooth 2D canvas pan</text>
+
+  <line class="divider" x1="526" y1="580" x2="526" y2="628"/>
+
+  <!-- Item 3 -->
+  <rect class="kbd-box" x="572" y="578" width="136" height="24" rx="6"/>
+  <text class="kbd" x="640" y="594">2-Finger Pinch</text>
+  <text class="kbd-desc" x="640" y="626">Zoom in &amp; out</text>
+
+  <line class="divider" x1="754" y1="580" x2="754" y2="628"/>
+
+  <!-- Item 4 -->
+  <rect class="kbd-box" x="805" y="578" width="126" height="24" rx="6"/>
+  <text class="kbd" x="868" y="594">SUPER + F</text>
+  <text class="kbd-desc" x="868" y="626">Zoom-to-fit active</text>
+
+  <line class="divider" x1="981" y1="580" x2="981" y2="628"/>
+
+  <!-- Item 5 -->
+  <rect class="kbd-box" x="1020" y="578" width="150" height="24" rx="6"/>
+  <text class="kbd" x="1095" y="594">SUPER + ALT + A</text>
+  <text class="kbd-desc" x="1095" y="626">Arrange 2D grid</text>
+
+  <!-- Minimal Footer -->
+  <text class="footer-l" x="76" y="684">dwindle  ·  floating  ·  scrolling  ·  infinite canvas</text>
+  <text class="footer-r" x="1204" y="684">github.com/abdxdev/omarchy-infinite-canvas</text>
 </svg>
