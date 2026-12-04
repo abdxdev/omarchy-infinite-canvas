@@ -29,7 +29,7 @@ MODES_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/workspace-layouts"
 MODE_FILE="$MODES_DIR/$ACTIVE_WORKSPACE.lua"
 CANVAS_CTL="${HOME}/.local/bin/canvas-ctl"
 CANVAS_WIDTH=1280
-CANVAS_HEIGHT=720
+CANVAS_HEIGHT=620
 CANVAS_GAP=40
 
 size_initial_canvas_windows() {

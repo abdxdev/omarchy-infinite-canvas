@@ -102,6 +102,8 @@ local function canvas_zoom_apply(ws_id, target_scale, px, py)
           bh = w.size.y / old_z,
           last_x = w.at.x,
           last_y = w.at.y,
+          last_w = w.size.x,
+          last_h = w.size.y,
         }
         zstate.exact[addr] = e
       else
@@ -110,6 +112,10 @@ local function canvas_zoom_apply(ws_id, target_scale, px, py)
         if math.abs(ddx) > 4 or math.abs(ddy) > 4 then
           e.x = e.x + ddx
           e.y = e.y + ddy
+        end
+        if e.last_w and e.last_h and (math.abs(w.size.x - e.last_w) > 4 or math.abs(w.size.y - e.last_h) > 4) then
+          e.bw = w.size.x / old_z
+          e.bh = w.size.y / old_z
         end
       end
 
@@ -121,6 +127,8 @@ local function canvas_zoom_apply(ws_id, target_scale, px, py)
       local nh = math.max(180, math.floor(e.bh * new_z + 0.5))
       e.last_x = nx
       e.last_y = ny
+      e.last_w = nw
+      e.last_h = nh
 
       hl.dispatch(hl.dsp.window.resize({ x = nw, y = nh, relative = false, window = w }))
       hl.dispatch(hl.dsp.window.move({ x = nx, y = ny, relative = false, window = w }))
@@ -193,7 +201,7 @@ o.bind("SUPER + CTRL + code:19",    "Canvas: reset zoom", function()
   end
 end)
 
--- Arrange canvas windows into a clean 2D grid (1280x720 cards, 40px gap).
+-- Arrange canvas windows into a clean 2D grid (1280x620 cards, 40px gap).
 local function canvas_arrange(fit_all)
   local ws = hl.get_active_workspace()
   if not ws or not is_canvas_workspace(ws.id) then return end
@@ -225,7 +233,7 @@ local function canvas_arrange(fit_all)
   local ww = mw - (res.left or 0) - (res.right or 0)
   local wh = mh - (res.top or 0) - (res.bottom or 0)
 
-  local bw, bh, gap = 1280, 720, 40
+  local bw, bh, gap = 1280, 620, 40
   local cols = (n <= 3) and n or math.ceil(math.sqrt(n))
   local rows = math.ceil(n / cols)
 
@@ -249,7 +257,7 @@ local function canvas_arrange(fit_all)
       local ny = y0 + row * (sh + sgap)
       hl.dispatch(hl.dsp.window.resize({ x = sw, y = sh, relative = false, window = w }))
       hl.dispatch(hl.dsp.window.move({ x = nx, y = ny, relative = false, window = w }))
-      exact[tostring(w.address)] = { x = nx, y = ny, bw = bw, bh = bh, last_x = nx, last_y = ny }
+      exact[tostring(w.address)] = { x = nx, y = ny, bw = bw, bh = bh, last_x = nx, last_y = ny, last_w = sw, last_h = sh }
     end
     _G._canvas_zoom[ws.id] = (z < 0.995) and { scale = z, exact = exact } or nil
   else
@@ -343,9 +351,12 @@ local function canvas_zoom_fit_active()
   local wcy = win.at.y + win.size.y / 2
 
   if zstate and zstate.fit_active == addr then
+    local old_z = zstate.scale or 1.0
     local e = zstate.exact and zstate.exact[addr]
-    local bw = (e and e.bw) or (win.size.x / (zstate.scale or 1.0))
-    local bh = (e and e.bh) or (win.size.y / (zstate.scale or 1.0))
+    local resized = e and e.last_w and e.last_h
+      and (math.abs(win.size.x - e.last_w) > 4 or math.abs(win.size.y - e.last_h) > 4)
+    local bw = (not resized and e and e.bw) or (win.size.x / old_z)
+    local bh = (not resized and e and e.bh) or (win.size.y / old_z)
     canvas_zoom_apply(ws.id, 1.0, wcx, wcy)
     local nw = math.max(240, math.floor(bw + 0.5))
     local nh = math.max(180, math.floor(bh + 0.5))
