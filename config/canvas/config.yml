@@ -1,0 +1,9 @@
+# hyprland-canvas configuration (overrides built-in defaults)
+navigation:
+  cooldown: 0.05
+  protected_apps: []
+
+canvas:
+  spawn:
+    center: true
+    default: "1280x720"

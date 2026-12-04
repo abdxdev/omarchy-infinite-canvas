@@ -1,0 +1,172 @@
+#!/bin/bash
+
+# Based on /usr/share/omarchy/bin/omarchy-hyprland-workspace-layout-toggle
+# Adds hyprland-canvas ("canvas") into the dwindle / floating / scrolling cycle.
+
+# Layout changes replace one notification instead of stacking a new one for
+# each press, so cycling through the layouts leaves a single, current one.
+notify_layout() {
+  local state="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/workspace-layout-notification"
+  local last id
+  [[ -r $state ]] && read -r last <"$state"
+  if id=$(omarchy-notification-send -p -r "${last:-0}" -g 󱂬 "$1") && [[ $id =~ ^[0-9]+$ ]]; then
+    mkdir -p "$(dirname "$state")" && printf '%s\n' "$id" >"$state"
+  fi
+}
+
+TARGET=${1:-next}
+if [[ ! $TARGET =~ ^(next|back|dwindle|floating|scrolling|canvas)$ ]]; then
+  echo "Usage: workspace-layout-toggle [back|dwindle|floating|scrolling|canvas]" >&2
+  exit 1
+fi
+
+ACTIVE_WORKSPACE=$(hyprctl activeworkspace -j | jq -r '.id')
+# Named workspaces report a negative id, and Hyprland reads a leading "-" as a
+# selector relative to the current workspace: targeting one lands on workspace 1
+# and reconfigures that instead.
+[[ $ACTIVE_WORKSPACE =~ ^[0-9]+$ ]] || exit 1
+MODES_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/omarchy/workspace-layouts"
+MODE_FILE="$MODES_DIR/$ACTIVE_WORKSPACE.lua"
+CANVAS_CTL="${HOME}/.local/bin/canvas-ctl"
+CANVAS_WIDTH=1280
+CANVAS_HEIGHT=720
+CANVAS_GAP=40
+
+size_initial_canvas_windows() {
+  local ws="$1" saved_json="$2"
+  local lua
+  lua=$(
+    jq -rn \
+      --argjson ws "$ws" \
+      --argjson saved "$saved_json" \
+      --argjson cw "$CANVAS_WIDTH" \
+      --argjson ch "$CANVAS_HEIGHT" \
+      --argjson gap "$CANVAS_GAP" \
+      --argjson monitors "$(hyprctl monitors -j)" \
+      --argjson clients "$(hyprctl clients -j)" \
+      --arg active "$(hyprctl activewindow -j | jq -r '.address // empty')" '
+      ($clients | map(select(.workspace.id == $ws and .floating and (.pinned | not) and .fullscreen == 0 and (.address as $a | ($saved | index($a)) == null)))) as $wins |
+      if ($wins | length) == 0 then empty else
+        ($wins | sort_by(.at[0], .at[1], .address)) as $sorted |
+        ($monitors | map(select(.activeWorkspace.id == $ws or .id == $sorted[0].monitor)) | first) as $mon |
+        ($mon.scale // 1) as $scale |
+        ((($mon.width / $scale) | floor) - ($mon.reserved[0] // 0) - ($mon.reserved[2] // 0)) as $ww |
+        ((($mon.height / $scale) | floor) - ($mon.reserved[1] // 0) - ($mon.reserved[3] // 0)) as $wh |
+        (($mon.x // 0) + ($mon.reserved[0] // 0)) as $wx |
+        (($mon.y // 0) + ($mon.reserved[1] // 0)) as $wy |
+        ([ $cw, $ww ] | min) as $w |
+        ([ $ch, $wh ] | min) as $h |
+        (($sorted | map(.address) | index($active)) // 0) as $focus_idx |
+        ($wx + (($ww - $w) / 2 | floor) - ($focus_idx * ($w + $gap))) as $x0 |
+        ($wy + (($wh - $h) / 2 | floor)) as $y |
+        "local geos = {\n" +
+        ($sorted | to_entries | map(
+          "  [\"\(.value.address)\"] = { x = \($x0 + .key * ($w + $gap)), y = \($y), w = \($w), h = \($h) },"
+        ) | join("\n")) +
+        "\n}\n" +
+        "for _, win in ipairs(hl.get_windows({ floating = true, workspace = \($ws) })) do\n" +
+        "  local g = geos[tostring(win.address)]\n" +
+        "  if g then\n" +
+        "    hl.dispatch(hl.dsp.window.resize({ x = g.w, y = g.h, relative = false, window = win }))\n" +
+        "    hl.dispatch(hl.dsp.window.move({ x = g.x, y = g.y, relative = false, window = win }))\n" +
+        "  end\n" +
+        "end"
+      end
+    '
+  )
+  [[ -n $lua ]] && hyprctl eval "$lua" >/dev/null 2>&1 || true
+}
+
+CURRENT_MODE=$(omarchy-hyprland-workspace-layout-current)
+if "$CANVAS_CTL" status --json 2>/dev/null | jq -e --argjson id "$ACTIVE_WORKSPACE" '.canvas_workspaces | index($id) != null' >/dev/null 2>&1; then
+  CURRENT_MODE=canvas
+fi
+
+if [[ $TARGET == "back" ]]; then
+  case "$CURRENT_MODE" in
+    dwindle) NEW_MODE=canvas ;;
+    canvas) NEW_MODE=scrolling ;;
+    scrolling) NEW_MODE=floating ;;
+    *) NEW_MODE=dwindle ;;
+  esac
+elif [[ $TARGET == "next" ]]; then
+  case "$CURRENT_MODE" in
+    dwindle) NEW_MODE=floating ;;
+    floating) NEW_MODE=scrolling ;;
+    scrolling) NEW_MODE=canvas ;;
+    *) NEW_MODE=dwindle ;;
+  esac
+else
+  NEW_MODE=$TARGET
+fi
+
+# A workspace asked for the layout it has is left alone.
+if [[ $NEW_MODE == "$CURRENT_MODE" ]]; then
+  exit 0
+fi
+
+if [[ $NEW_MODE == "canvas" ]]; then
+  TOGGLE_STATE="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/canvas/toggle-state.json"
+  SAVED_CANVAS_ADDRS=$(jq -c --arg ws "$ACTIVE_WORKSPACE" '(.[$ws].floating // {}) | keys' "$TOGGLE_STATE" 2>/dev/null || echo '[]')
+  if [[ $("$CANVAS_CTL" canvas-toggle 2>/dev/null) == "CANVAS_ON" ]]; then
+    size_initial_canvas_windows "$ACTIVE_WORKSPACE" "$SAVED_CANVAS_ADDRS"
+    notify_layout "Workspace set to canvas"
+    exit 0
+  fi
+  [[ $TARGET == "back" ]] && NEW_MODE=scrolling || NEW_MODE=dwindle
+elif [[ $CURRENT_MODE == "canvas" ]]; then
+  hyprctl eval "if _G.canvas_zoom_reset then _G.canvas_zoom_reset($ACTIVE_WORKSPACE) end" >/dev/null 2>&1 || true
+  "$CANVAS_CTL" canvas-toggle >/dev/null 2>&1 || true
+fi
+
+APPLY="o.workspace_mode({ workspace = \"$ACTIVE_WORKSPACE\", mode = \"$NEW_MODE\" })"
+
+# Dwindle is Hyprland's name for it; the menu and the bar call it tiling.
+# Each layout has whole sentences of its own, so a translation can inflect it.
+case $NEW_MODE in
+  dwindle)
+    SET_MESSAGE=$(omarchy-i18n layout.workspaceTiling)
+    UNSAVED_MESSAGE=$(omarchy-i18n layout.workspaceTilingUnsaved)
+    ;;
+  scrolling)
+    SET_MESSAGE=$(omarchy-i18n layout.workspaceScrolling)
+    UNSAVED_MESSAGE=$(omarchy-i18n layout.workspaceScrollingUnsaved)
+    ;;
+  *)
+    SET_MESSAGE=$(omarchy-i18n layout.workspaceFloating)
+    UNSAVED_MESSAGE=$(omarchy-i18n layout.workspaceFloatingUnsaved)
+    ;;
+esac
+
+# Saving a mode that did not apply would leave the file naming one layout while
+# the screen shows another, and restore it at the next login.
+APPLIED=0
+if hyprctl eval "$APPLY" >/dev/null 2>&1; then
+  APPLIED=1
+fi
+
+if (( ! APPLIED )); then
+  notify_layout "$(omarchy-i18n layout.needsReload)"
+elif [[ $NEW_MODE == "$(omarchy-hyprland-workspace-layout-default)" ]] && rm -f "$MODE_FILE"; then
+  # Cycled onto the default, a workspace goes back to following it, so a later
+  # change of the default reaches it too.
+  notify_layout "$SET_MESSAGE"
+elif mkdir -p "$MODES_DIR" && printf '%s\n' "$APPLY" >"$MODE_FILE"; then
+  notify_layout "$SET_MESSAGE"
+else
+  # The mode is on screen but nothing will bring it back, and the next press
+  # reads the mode from this file, so say so rather than counting it as set.
+  notify_layout "$UNSAVED_MESSAGE"
+fi
+
+# The bar shows the focused workspace's layout, and the dock follows it.
+if (( APPLIED )); then
+  omarchy-shell -q omarchy.workspaces refresh
+  omarchy-shell -q omarchy.dock refresh
+fi
+
+# The titlebar plugin is loaded while the config loads, so a session whose config
+# predates that, or that could not load it then, needs a reload to bring it in.
+if (( APPLIED )) && [[ $NEW_MODE == "floating" ]] && ! hyprctl plugin list -j 2>/dev/null | jq -e 'any(.[]?; .name == "hyprbars")' >/dev/null 2>&1; then
+  omarchy-restart-hyprctl
+fi
