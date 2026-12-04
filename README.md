@@ -32,8 +32,6 @@ Turns **Infinite Canvas** into a first-class 4th workspace layout alongside **Dw
 | `SUPER + ALT + A` | Arrange windows into a `1280×670` 2D grid (active centered) | — |
 | `SUPER + CTRL + ALT + A` | Arrange & zoom-to-fit every window on screen | — |
 | `SUPER + Arrow` / **3-finger swipe** | Navigate & pan canvas to nearest window (L/R/U/D) | Focus window (L/R/U/D) |
-| `SUPER + CTRL + ALT + SPACE` | Toggle canvas mode directly | Toggle canvas mode directly |
-| `SUPER + CTRL + ALT + V` | Toggle single focused window in/out of canvas | Same |
 
 ---
 

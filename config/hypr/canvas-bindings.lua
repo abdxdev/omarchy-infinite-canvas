@@ -14,25 +14,6 @@ do
   end
 end
 
-local function canvas(cmd)
-  return hl.dsp.exec_cmd(canvas_bin .. " " .. cmd)
-end
-
--- Direct hyprland-canvas controls (non-conflicting with Omarchy defaults).
-o.bind("SUPER + CTRL + ALT + SPACE", "Canvas: toggle workspace", canvas("canvas-toggle"))
-o.bind("SUPER + CTRL + ALT + V",     "Canvas: toggle window",    canvas("canvas-toggle-single"))
-o.bind("SUPER + CTRL + ALT + G",     "Canvas: invert pan",       canvas("toggle"))
-
-o.bind("SUPER + CTRL + ALT + LEFT",  "Canvas: navigate left",  canvas("nav-left"))
-o.bind("SUPER + CTRL + ALT + RIGHT", "Canvas: navigate right", canvas("nav-right"))
-o.bind("SUPER + CTRL + ALT + UP",    "Canvas: navigate up",    canvas("nav-up"))
-o.bind("SUPER + CTRL + ALT + DOWN",  "Canvas: navigate down",  canvas("nav-down"))
-
-o.bind("SUPER + SHIFT + CTRL + ALT + LEFT",  "Canvas: pan left",  canvas("pan-left"))
-o.bind("SUPER + SHIFT + CTRL + ALT + RIGHT", "Canvas: pan right", canvas("pan-right"))
-o.bind("SUPER + SHIFT + CTRL + ALT + UP",    "Canvas: pan up",    canvas("pan-up"))
-o.bind("SUPER + SHIFT + CTRL + ALT + DOWN",  "Canvas: pan down",  canvas("pan-down"))
-
 local canvas_state_file = (os.getenv("XDG_RUNTIME_DIR") or "/run/user/1000") .. "/canvas/toggle-state.json"
 local function is_canvas_workspace(ws_id)
   if not ws_id then return false end
@@ -405,11 +386,6 @@ end
 
 _G.canvas_zoom_fit_active = canvas_zoom_fit_active
 o.rebind("SUPER + F", "Full screen / Canvas: zoom to fit window", canvas_zoom_fit_active)
-
--- Fallback mouse drag pan & center-under-cursor.
-hl.bind("SUPER + CTRL + ALT + mouse:272", canvas("pan-start"), { mouse = true })
-hl.bind("SUPER + CTRL + ALT + mouse:272", canvas("pan-stop"), { release = true, transparent = true })
-hl.bind("SUPER + CTRL + ALT + mouse:274", canvas("center-cursor"), { mouse = true })
 
 -- Cycle: dwindle -> floating -> scrolling -> canvas -> dwindle
 o.rebind("SUPER + L",       "Cycle: dwindle / floating / scrolling / canvas",      layout_toggle_bin)
